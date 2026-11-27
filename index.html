@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circuit Simulator</title>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+</head>
+<body>
+
+<!-- TOOLBAR -->
+<header class="toolbar">
+  <h1 class="brand">Circuit<span>Lab</span></h1>
+  <div class="group">
+    <button id="btn-new">New</button>
+    <button id="btn-save">Save</button>
+    <button id="btn-load">Load</button>
+  </div>
+  <div class="group">
+    <button id="btn-undo">Undo</button>
+    <button id="btn-redo">Redo</button>
+  </div>
+  <div class="group">
+    <select id="mode" aria-label="Analysis mode">
+      <option value="dc">DC analysis</option>
+      <option value="transient">AC analysis</option>
+    </select>
+    <button id="btn-run" class="primary">Run</button>
+    <button id="btn-pause">Pause</button>
+    <button id="btn-reset">Reset</button>
+  </div>
+  <span id="status" class="status idle">Idle</span>
+</header>
+
+<main class="workspace">
+
+  <!-- LEFT: COMPONENT PALETTE -->
+  <aside class="panel palette">
+    <h2>Components</h2>
+    <div class="parts">
+      <button class="part" data-type="wire" draggable="true">
+        <svg viewBox="0 0 48 24"><path d="M2 12h44"/></svg><span>Wire</span>
+      </button>
+      <button class="part" data-type="resistor" draggable="true">
+        <svg viewBox="0 0 48 24"><path d="M2 12h10l3-7 6 14 6-14 6 14 3-7h10"/></svg><span>Resistor</span>
+      </button>
+      <button class="part" data-type="capacitor" draggable="true">
+        <svg viewBox="0 0 48 24"><path d="M2 12h18M20 3v18M28 3v18M28 12h18"/></svg><span>Capacitor</span>
+      </button>
+      <button class="part" data-type="inductor" draggable="true">
+        <svg viewBox="0 0 48 24"><path d="M2 12h8a4 4 0 0 1 8 0 4 4 0 0 1 8 0 4 4 0 0 1 8 0 4 4 0 0 1 8 0h4"/></svg><span>Inductor</span>
+      </button>
+      <button class="part" data-type="vsource" draggable="true">
+        <svg viewBox="0 0 48 24"><path d="M2 12h12M34 12h12"/><circle cx="24" cy="12" r="10"/><path d="M19 12h4M21 10v4M27 12h4"/></svg><span>DC voltage</span>
+      </button>
+      <button class="part" data-type="acsource" draggable="true">
+        <svg viewBox="0 0 48 24"><path d="M2 12h12M34 12h12"/><circle cx="24" cy="12" r="10"/><path d="M18 12q3-5 6 0t6 0"/></svg><span>AC voltage</span>
+      </button>
+      <button class="part" data-type="isource" draggable="true">
+        <svg viewBox="0 0 48 24"><path d="M2 12h12M34 12h12"/><circle cx="24" cy="12" r="10"/><path d="M18 12h12M26 8l4 4-4 4"/></svg><span>DC current</span>
+      </button>
+      <button class="part" data-type="diode" draggable="true">
+        <svg viewBox="0 0 48 24"><path d="M2 12h16M30 12h16M18 5v14l12-7zM30 5v14"/></svg><span>Diode</span>
+      </button>
+      <button class="part" data-type="led" draggable="true">
+        <svg viewBox="0 0 48 24"><path d="M2 12h16M30 12h16M18 6v12l12-6zM30 6v12M26 4l4-3M31 6l4-3"/></svg><span>LED</span>
+      </button>
+      <button class="part" data-type="switch" draggable="true">
+        <svg viewBox="0 0 48 24"><path d="M2 12h13M33 12h13M17 12l15-7"/><circle cx="16" cy="12" r="2"/><circle cx="32" cy="12" r="2"/></svg><span>Switch</span>
+      </button>
+      <button class="part" data-type="lamp" draggable="true">
+        <svg viewBox="0 0 48 24"><path d="M2 12h12M34 12h12"/><circle cx="24" cy="12" r="10"/><path d="M17 5l14 14M31 5L17 19"/></svg><span>Lamp</span>
+      </button>
+      <button class="part" data-type="fuse" draggable="true">
+        <svg viewBox="0 0 48 24"><path d="M2 12h10M36 12h10M12 12q6-8 12 0t12 0"/><circle cx="12" cy="12" r="1.5"/><circle cx="36" cy="12" r="1.5"/></svg><span>Fuse</span>
+      </button>
+      <button class="part" data-type="ground" draggable="true">
+        <svg viewBox="0 0 48 24"><path d="M24 2v10M14 12h20M18 17h12M21 22h6"/></svg><span>Ground</span>
+      </button>
+      <button class="part" data-type="probe" draggable="true">
+        <svg viewBox="0 0 48 24"><path d="M6 20l14-14M20 6l6 6M26 12l-4 4"/></svg><span>Probe</span>
+      </button>
+    </div>
+    <p class="hint">Drag a part onto the canvas. Click a terminal to start a wire.</p>
+  </aside>
+
+  <!-- CENTER: SCHEMATIC CANVAS -->
+  <section class="stage">
+    <div class="stage-bar">
+      <button id="btn-zoom-out" aria-label="Zoom out">−</button>
+      <span id="zoom-level">100%</span>
+      <button id="btn-zoom-in" aria-label="Zoom in">+</button>
+      <label class="check"><input type="checkbox" id="snap" checked> Snap to grid</label>
+      <label class="check"><input type="checkbox" id="show-flow" checked> Show current flow</label>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="schematic" width="1200" height="800"></canvas>
+    </div>
+  </section>
+
+  <!-- RIGHT: PROPERTIES + OSCILLOSCOPE -->
+  <aside class="side">
+    <section class="panel props">
+      <h2>Properties</h2>
+      <p class="empty" id="props-empty">Select a component to edit its value.</p>
+      <div class="fields" id="props-fields">
+        <label>Name <input type="text" id="prop-name" value="R1"></label>
+        <label>Value <input type="number" id="prop-value" value="1000"></label>
+        <label>Unit
+          <select id="prop-unit">
+            <option>Ω</option><option>kΩ</option><option>µF</option><option>mH</option><option>V</option><option>A</option>
+          </select>
+        </label>
+        <label>Time step (ms) <input type="number" id="prop-dt" value="1" min="0.01" step="0.01"></label>
+        <label>Duration (ms) <input type="number" id="prop-duration" value="100" min="1"></label>
+        <button id="btn-delete" class="danger">Delete component</button>
+      </div>
+    </section>
+
+    <section class="panel scope">
+      <h2>Oscilloscope</h2>
+      <div class="screen">
+        <canvas id="scope" width="360" height="240"></canvas>
+      </div>
+      <div class="scope-controls">
+        <label>Time/div
+          <select id="scope-time"><option>1 ms</option><option>5 ms</option><option>10 ms</option></select>
+        </label>
+        <label>Volts/div
+          <select id="scope-volts"><option>1 V</option><option>2 V</option><option>5 V</option></select>
+        </label>
+      </div>
+      <ul class="legend">
+        <li><i style="--c:#9CFF3A"></i>Probe 1 · V(n1)</li>
+        <li><i style="--c:#FFB74D"></i>Probe 2 · I(R1)</li>
+      </ul>
+    </section>
+  </aside>
+
+</main>
+
+<!-- STATUS BAR -->
+<footer class="statusbar">
+  <span id="coords">x: 0, y: 0</span>
+  <span id="msg">Ready. Place a ground and a source to begin.</span>
+  <span id="node-count">Nodes: 0</span>
+</footer>
+
+</body>
+</html>

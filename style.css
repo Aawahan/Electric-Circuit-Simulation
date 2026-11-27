@@ -1,0 +1,471 @@
+/* 1. GLOBAL VARIABLES & RESET */
+
+:root {
+  /* Dark Blue Palette */
+  --bg-color: #0b1329;          /* Main background - deep dark navy */
+  --panel-bg: #132238;         /* Panels and cards - rich dark blue */
+  --primary-color: #0a192f;    /* Header & Footer - midnight blue */
+  --accent-color: #38bdf8;     /* Highlights, active state, symbols - sky cyan */
+  --accent-hover: #fa6060;     /* Hover state for buttons */
+  --accent-light: #1a304e;     /* Sub-bars & subtle card highlights */
+  --text-color: #f1f5f9;       /* Primary text - clear off-white */
+  --text-muted: #94a3b8;       /* Secondary labels & hints - cool slate */
+  --border-color: #23395d;     /* Clean dark blue borders */
+  --danger-color: #ef4444;     /* Delete button & error alerts */
+
+  /* Oscilloscope Colors */
+  --scope-bg: #060e1a;         /* Deepest midnight blue screen */
+  --scope-grid: #132e52;       /* Subtle blue division grid */
+
+  /* Sizing */
+  --border-radius: 8px;
+}
+
+/* Reset default margins and set box-sizing */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Common form elements styling */
+button,
+select,
+input {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+
+/* 2. TOP TOOLBAR */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  background-color: var(--primary-color);
+  border-bottom: 1px solid var(--border-color);
+  color: #ffffff;
+}
+
+/* Logo / Brand */
+.brand {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.brand span {
+  color: var(--accent-color);
+}
+
+/* Button groups in toolbar */
+.toolbar .group {
+  display: flex;
+  gap: 6px;
+  padding-left: 16px;
+  border-left: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Toolbar buttons & dropdowns */
+.toolbar button,
+.toolbar select {
+  padding: 6px 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.toolbar select option {
+  background-color: var(--panel-bg);
+  color: var(--text-color);
+}
+
+.toolbar button:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: var(--accent-color);
+}
+
+/* Highlighted "Run" button */
+.toolbar .primary {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
+  color: #0b1329;
+  font-weight: bold;
+}
+
+.toolbar .primary:hover {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+/* Status badge (Idle / Running / Error) */
+.status {
+  margin-left: auto;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.status.idle {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+}
+
+.status.running {
+  background-color: var(--accent-color);
+  color: #0b1329;
+}
+
+.status.error {
+  background-color: var(--danger-color);
+  color: #ffffff;
+}
+
+
+/* 3. WORKSPACE LAYOUT (3 Columns: Left, Center, Right) */
+
+.workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 200px 1fr 380px;
+  gap: 12px;
+  padding: 12px;
+  min-height: 0;
+}
+
+/* Shared panel style for cards */
+.panel {
+  background-color: var(--panel-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 14px;
+}
+
+.panel h2 {
+  font-size: 15px;
+  color: var(--accent-color);
+  margin-bottom: 12px;
+}
+
+
+/* 4. LEFT PANEL: COMPONENT PALETTE */
+
+.palette {
+  overflow-y: auto;
+}
+
+/* Grid of component buttons */
+.parts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  background-color: var(--bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text-color);
+  cursor: grab;
+}
+
+.part:hover,
+.part.active {
+  background-color: var(--accent-light);
+  border-color: var(--accent-color);
+}
+
+.part:active {
+  cursor: grabbing;
+}
+
+.part svg {
+  width: 48px;
+  height: 24px;
+  fill: none;
+  stroke: var(--accent-color);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hint {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+
+/* 5. CENTER PANEL: SCHEMATIC CANVAS & CONTROLS */
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--panel-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Bar with zoom and checkboxes */
+.stage-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background-color: var(--accent-light);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.stage-bar button {
+  width: 28px;
+  height: 28px;
+  background-color: var(--panel-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: var(--text-color);
+  cursor: pointer;
+}
+
+.stage-bar button:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.check input {
+  accent-color: var(--accent-color);
+}
+
+.canvas-wrap {
+  flex: 1;
+  overflow: auto;
+  background-color: #070e1c;
+}
+
+#schematic {
+  display: block;
+  background-color: #081120;
+  /* Grid pattern in dark blue */
+  background-image:
+    linear-gradient(var(--border-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-color) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+
+/* 6. RIGHT PANEL: PROPERTIES & OSCILLOSCOPE */
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* Properties editor */
+.empty {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fields label,
+.scope-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.fields input,
+.fields select,
+.scope-controls select {
+  padding: 7px 9px;
+  background-color: var(--bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: var(--text-color);
+}
+
+.fields select option,
+.scope-controls select option {
+  background-color: var(--panel-bg);
+  color: var(--text-color);
+}
+
+.fields input:focus,
+.fields select:focus,
+.scope-controls select:focus {
+  outline: 2px solid var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+/* Delete Button */
+.danger {
+  padding: 8px;
+  background-color: transparent;
+  color: var(--danger-color);
+  border: 1px solid var(--danger-color);
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.danger:hover {
+  background-color: var(--danger-color);
+  color: #ffffff;
+}
+
+/* Oscilloscope panel */
+.scope {
+  background-color: var(--panel-bg);
+}
+
+.screen {
+  padding: 10px;
+  background-color: #050d18;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+}
+
+#scope {
+  display: block;
+  width: 100%;
+  height: auto;
+  background-color: var(--scope-bg);
+  background-image:
+    linear-gradient(var(--scope-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--scope-grid) 1px, transparent 1px);
+  background-size: 12.5% 16.66%;
+  border-radius: 6px;
+}
+
+.scope-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* Legend items below scope */
+.legend {
+  list-style: none;
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend i {
+  width: 18px;
+  height: 3px;
+  background-color: var(--c);
+  border-radius: 2px;
+}
+
+
+/* 7. FOOTER STATUS BAR */
+
+.statusbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 16px;
+  background-color: var(--primary-color);
+  border-top: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+
+/* 8. RESPONSIVE DESIGN (Tablets & Mobile) */
+
+@media (max-width: 1100px) {
+  .workspace {
+    grid-template-columns: 170px 1fr;
+  }
+
+  .side {
+    grid-column: 1 / -1;
+    flex-direction: row;
+  }
+
+  .side>* {
+    flex: 1;
+  }
+}
+
+@media (max-width: 720px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .side {
+    flex-direction: column;
+  }
+
+  .toolbar {
+    flex-wrap: wrap;
+  }
+
+  .toolbar .group {
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .parts {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
